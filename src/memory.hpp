@@ -1,5 +1,6 @@
 #pragma once
 #include <cstddef>
+#include <utility>
 
 void* reallocate(void* ptr, std::size_t oldSize, std::size_t newSize);
 
@@ -8,7 +9,7 @@ class DynArray {
     public:
         DynArray() = default;
         ~DynArray() {
-            reallocate(data_, bytes(capacity_), 0)
+            reallocate(data_, bytes(capacity_), 0);
         }
 
         DynArray(const DynArray&) = delete;
@@ -33,21 +34,16 @@ class DynArray {
 
 template <class T>
 DynArray<T>::DynArray(DynArray&& other) noexcept
-  :  data_(std::exchange(other.data_, nullptr)) {
-
-  if(this == &other) *this;
-  reallocate(data_, bytes(capacity_), 0);
-  count_(0);
-  capacity_(0);
-    return *this;
-}
+  :  data_(std::exchange(other.data_, nullptr))
+  , count_(std::exchange(other.count_, 0))
+  , capacity_(std::exchange(other.capacity_, 0)) { }
 
 template <class T>
 void DynArray<T>::push(const T& value) {
   // your growth + write code
   if(count_ == capacity_) {
     int newCap = (capacity_ < 8) ? 8 : capacity_ * 2;
-    data_ = static_cast((data_, bytes(capacity_), bytes(newCap)));
+    data_ = static_cast<T*>(reallocate(data_, bytes(capacity_), bytes(newCap)));
     capacity_ = newCap;
   }
 
@@ -88,4 +84,14 @@ template <class T>
 const T* DynArray<T>::data() const {
   // your growth + write code
   return data_;
+}
+
+template <class T>
+DynArray<T>& DynArray<T>::operator=(DynArray&& other) noexcept {
+  if(this == &other) return *this;
+  reallocate(data_, bytes(capacity_), 0);
+  data_ = std::exchange(other.data_, nullptr);
+  count_ = std::exchange(other.count_, 0);
+  capacity_ = std::exchange(other.capacity_, 0);
+  return *this;
 }

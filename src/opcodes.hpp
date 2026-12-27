@@ -2,7 +2,7 @@
 
 #include <cstdint>
 enum class OpCode : std::uint8_t {
-    Consant,
+    Constant,
     Add, Substract, Multiply, Divide,
     Negate,
     Return
